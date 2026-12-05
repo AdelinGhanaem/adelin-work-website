@@ -1,0 +1,27 @@
+---
+import * as si from 'simple-icons';
+import type { Tech } from '../data/tech';
+
+interface Props {
+  tech: Tech;
+  size?: number;
+}
+const { tech, size = 24 } = Astro.props;
+const icon = tech.icon ? (si as Record<string, { path: string; hex: string }>)[tech.icon] : undefined;
+---
+{icon ? (
+  <svg
+    class="tech-icon"
+    viewBox="0 0 24 24"
+    width={size}
+    height={size}
+    role="img"
+    aria-hidden="true"
+    focusable="false"
+    style={`--brand:#${icon.hex}`}
+  >
+    <path d={icon.path} fill="currentColor" />
+  </svg>
+) : (
+  <span class="tech-badge" aria-hidden="true" style={`--size:${size}px`}>{tech.badge ?? tech.name.slice(0, 2)}</span>
+)}

@@ -1,0 +1,171 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { Image } from 'astro:assets';
+import portrait from '../assets/adelin.png';
+import { getCollection } from 'astro:content';
+import { findTech, levels, workedWith, profiles } from '../data/tech';
+import type { Tech } from '../data/tech';
+import { certs } from '../data/certs';
+
+const cases = (await getCollection('case-studies', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const services = [
+  { n: '01', t: 'distributed-microservices', p: 'Design, build and run distributed microservice systems with Java (Spring Boot).' },
+  { n: '02', t: 'data-heavy-systems', p: 'Build data-heavy systems with Spark, Kafka, Flink and Airflow.' },
+  { n: '03', t: 'database-architecture', p: 'PostgreSQL design, Oracle migrations, replication, high availability and query tuning.' },
+  { n: '04', t: 'monolith-to-microservices', p: 'Phased decomposition of legacy systems into Spring Boot services on containers and Kubernetes.' },
+  { n: '05', t: 'cloud-data-platforms', p: 'Lakes, warehouses and streaming pipelines on GCP and AWS, built for cost and throughput.' },
+];
+const li: Tech = { name: 'LinkedIn', icon: null, badge: 'in' };
+const so: Tech = { name: 'StackOverflow', icon: 'siStackoverflow' };
+const xx: Tech = { name: 'X', icon: 'siX' };
+const links = [
+  { t: li, href: profiles.linkedin },
+  { t: so, href: profiles.stackoverflow },
+  { t: xx, href: profiles.x },
+];
+---
+<Base title="Adelin Ghanayem | Software Architect for Java, PostgreSQL and Kafka">
+  <section class="hero">
+    <h1>I build distributed microservice and <span class="hl">data-heavy</span> systems that keep running.</h1>
+    <p class="lead">
+      Software architect, 15+ years building on the JVM.
+    </p>
+
+    <div class="hero-grid">
+      <div class="panel">
+        <span class="panel-label">terminal</span>
+        <div class="panel-body term" aria-label="Summary in terminal form">
+          <span class="ln" style="--i:0"><span class="p">$</span>whoami</span>
+          <span class="ln out" style="--i:1">adelin ghanayem, software architect, sofia/bg</span>
+          <span class="ln" style="--i:2"><span class="p">$</span>cat focus.txt</span>
+          <span class="ln out" style="--i:3">java . spring boot . kafka . postgresql . spark . kubernetes</span>
+          <span class="ln" style="--i:4"><span class="p">$</span>status --availability</span>
+          <span class="ln" style="--i:5"><span class="ok">OPEN</span> <span class="out">for contract work, 08:00-17:00 ET overlap</span></span>
+          <span class="ln" style="--i:6"><span class="p">$</span>ls cases/</span>
+          <span class="ln links" style="--i:7">
+            {cases.map((c) => <a href={`/case-studies/${c.id}`}>{c.id}</a>)}
+          </span>
+          <span class="ln" style="--i:8"><span class="p">$</span><span class="caret" aria-hidden="true"></span></span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <span class="panel-label">system.info</span>
+        <div class="panel-body who">
+          <Image class="portrait" src={portrait} alt="Portrait of Adelin Ghanayem" width={160} height={160} loading="eager" />
+          <div>
+            <strong>Adelin Ghanayem</strong>
+            <span class="muted">Software architect</span>
+            <ul class="profiles" aria-label="Profiles">
+              {links.map((l) => <li><a href={l.href} rel="me noopener" target="_blank"><Icon tech={l.t} size={16} />{l.t.name}</a></li>)}
+            </ul>
+          </div>
+        </div>
+        <dl class="kv who-kv">
+          <div><dt>experience</dt><dd>15+ yrs software</dd></div>
+          <div><dt>clouds</dt><dd>GCP, AWS</dd></div>
+          <div><dt>base</dt><dd>Sofia, UTC+2</dd></div>
+          <div><dt>engagement</dt><dd>B2B contractor, full-time / part-time</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="cta-row">
+      <a class="btn" href="/contact">./contact</a>
+      <a class="btn secondary" href="/case-studies">cat cases/*</a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="skills">
+    <div class="sec-head">
+      <span class="idx">01</span><h2 id="skills">Tech Stack</h2><span class="cmd">sort --by=depth</span>
+    </div>
+    <ol class="levels">
+      {levels.map((l) => (
+        <li class={`level l${l.level} reveal`}>
+          <div class="level-head"><h3>{l.title}</h3></div>
+          <ul class="chips">
+            {l.items.map((name) => {
+              const t = findTech(name);
+              return <li class="chip">{t && <Icon tech={t} size={l.level === 1 ? 22 : 18} />}{name}</li>;
+            })}
+          </ul>
+        </li>
+      ))}
+      <li class="level also reveal">
+        <div class="level-head"><h3>Other technologies</h3></div>
+        <ul class="chips">
+          {workedWith.map((t) => <li class="chip sm"><Icon tech={t} size={14} />{t.name}</li>)}
+        </ul>
+      </li>
+    </ol>
+  </section>
+
+  <section class="section" aria-labelledby="services">
+    <div class="sec-head">
+      <span class="idx">02</span><h2 id="services">What I do</h2><span class="cmd">ls /services</span>
+    </div>
+    <ul class="rows">
+      {services.map((s) => (
+        <li class="reveal"><span class="n">{s.n}</span><h3>{s.t}</h3><p>{s.p}</p></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="work">
+    <div class="sec-head">
+      <span class="idx">03</span><h2 id="work">Projects & Case Studies</h2><span class="cmd">git log --cases</span>
+    </div>
+    <ul class="log">
+      {cases.map((c, i) => (
+        <li class="reveal">
+          <a class="entry" href={`/case-studies/${c.id}`}>
+            <span class="id">#{String(i + 1).padStart(2, '0')}</span>
+            <span>
+              <span class:list={['tag', { personal: c.data.kind === 'personal' }]}>{c.data.kind === 'personal' ? 'personal project' : 'professional, anonymized'}</span>
+              <h3>{c.data.title}</h3>
+              <p class="sum">{c.data.summary}</p>
+              <ul class="chips">
+                {c.data.stack.slice(0, 5).map((s) => {
+                  const t = findTech(s);
+                  return <li class="chip sm">{t && <Icon tech={t} size={14} />}{s}</li>;
+                })}
+              </ul>
+            </span>
+            <span class="go">read -&gt;</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="certs">
+    <div class="sec-head">
+      <span class="idx">04</span><h2 id="certs">Certifications</h2><span class="cmd">ls /certs</span>
+    </div>
+    <ul class="certs">
+      {certs.map((c) => (
+        <li class="reveal">
+          <div class="cert-name"><h3>{c.name}</h3><span class="muted">{c.issuer}</span></div>
+          <span class="cert-period">{c.period}{c.expired && <em> (expired)</em>}</span>
+          {c.url ? <a class="cert-link" href={c.url} rel="noopener" target="_blank">verify -&gt;</a> : <span></span>}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section">
+    <div class="cta reveal">
+      <h2><span class="prompt">$</span> need a senior architect?</h2>
+      <p>Part-time or full-time, contractor basis. I overlap with US Eastern working hours.</p>
+      <div class="cta-row">
+        <a class="btn" href="/contact">./send-message</a>
+        <a class="btn secondary" href="/case-studies">see the work</a>
+      </div>
+    </div>
+  </section>
+</Base>

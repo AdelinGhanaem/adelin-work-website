@@ -1,0 +1,32 @@
+backend:
+  name: github
+  # TODO: replace with your GitHub "owner/repo"
+  repo: AdelinGhanaem/adelin-work-website
+  branch: main
+  # TODO: URL of your deployed sveltia-cms-auth Cloudflare Worker (needed for GitHub login)
+  base_url: https://YOUR-AUTH-WORKER.workers.dev
+
+media_folder: public/uploads
+public_folder: /uploads
+
+collections:
+  - name: case-studies
+    label: Case studies
+    folder: src/content/case-studies
+    create: true
+    extension: md
+    format: frontmatter
+    slug: '{{slug}}'
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: summary, label: Summary, widget: text }
+      - name: kind
+        label: Kind
+        widget: select
+        options:
+          - { label: Anonymized professional work, value: pattern }
+          - { label: Personal project, value: personal }
+      - { name: order, label: Order (lower shows first), widget: number, value_type: int, default: 100 }
+      - { name: stack, label: Stack, widget: list, default: [] }
+      - { name: draft, label: Draft, widget: boolean, default: false }
+      - { name: body, label: Body, widget: markdown }

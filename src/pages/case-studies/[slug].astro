@@ -1,0 +1,82 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Diagram from '../../components/Diagram.astro';
+import { getCollection, render } from 'astro:content';
+import { findTech } from '../../data/tech';
+
+export async function getStaticPaths() {
+  const studies = (await getCollection('case-studies', ({ data }) => !data.draft)).sort(
+    (a, b) => a.data.order - b.data.order,
+  );
+  return studies.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, next: studies[(i + 1) % studies.length] },
+  }));
+}
+
+const { entry, next } = Astro.props;
+const { Content } = await render(entry);
+const personal = entry.data.kind === 'personal';
+---
+<Base title={`${entry.data.title} | Adelin Ghanayem`} description={entry.data.summary}>
+  <header class="doc-head">
+    <p class="crumb"><a href="/case-studies">~/cases</a>/{entry.id}</p>
+    <span class:list={['tag', { personal }]} style="margin-block-start: 1.25rem;">{personal ? 'personal project' : 'professional, anonymized'}</span>
+    <h1>{entry.data.title}</h1>
+    <p class="lead">{entry.data.summary}</p>
+  </header>
+
+  {entry.data.diagram && (
+    <div class="panel diagram-panel">
+      <span class="panel-label">diagram</span>
+      <div class="panel-body">
+        <Diagram id={`d-${entry.id}`} {...entry.data.diagram} />
+      </div>
+    </div>
+  )}
+
+  <div class="doc-layout">
+    <article class="doc">
+      {!personal && (
+        <p class="note">
+          NOTE: a generalized write-up of a problem class I have worked on.
+          Client names, data and internal details are omitted on purpose.
+        </p>
+      )}
+      <Content />
+    </article>
+
+    <aside class="aside" aria-label="At a glance">
+      <div class="panel">
+        <span class="panel-label">facts</span>
+        <dl class="panel-body kv">
+          {entry.data.facts.map((f) => (
+            <div style="display:block"><dt style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em">{f.label}</dt><dd style="text-align:start;margin-block-start:0.15rem">{f.value}</dd></div>
+          ))}
+        </dl>
+      </div>
+      <div class="panel">
+        <span class="panel-label">stack</span>
+        <div class="panel-body">
+          <ul class="chips">
+            {entry.data.stack.map((s) => {
+              const t = findTech(s);
+              return <li class="chip sm">{t && <Icon tech={t} size={14} />}{s}</li>;
+            })}
+          </ul>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="section">
+    <div class="cta">
+      <h2><span class="prompt">$</span> facing something similar?</h2>
+      <div class="cta-row">
+        <a class="btn" href="/contact">./contact</a>
+        {next && <a class="btn secondary" href={`/case-studies/${next.id}`}>next: {next.id}</a>}
+      </div>
+    </div>
+  </section>
+</Base>

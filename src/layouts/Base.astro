@@ -1,0 +1,141 @@
+---
+import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/source-serif-4';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = 'Software architect for data-heavy Java systems: PostgreSQL, Kafka and cloud-native microservices.' } = Astro.props;
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const nav = [
+  { href: '/', label: 'home' },
+  { href: '/case-studies', label: 'cases' },
+  { href: '/contact', label: 'contact' },
+];
+const isCurrent = (href: string) =>
+  href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // Apply a saved theme before first paint to avoid a flash.
+      try {
+        const t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="topbar">
+      <div class="wrap topbar-inner">
+        <span class="clocks" aria-label="Local times">
+          <span>SOF <b id="t-sof">--:--</b></span>
+          <span>NYC <b id="t-nyc">--:--</b></span>
+        </span>
+      </div>
+    </div>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/" aria-label="Adelin Ghanayem, home"><span class="prompt" aria-hidden="true">~/</span>adelin<span class="cursor" aria-hidden="true"></span></a>
+        <div class="header-tools">
+          <nav class="site-nav" aria-label="Primary">
+            <ul>
+              {nav.map((item, i) => (
+                <li><a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}><span class="n" aria-hidden="true">{i + 1}</span>{item.label}</a></li>
+              ))}
+            </ul>
+          </nav>
+          <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch color theme">
+            <span class="swatch" aria-hidden="true"></span><span id="theme-name">theme</span>
+          </button>
+        </div>
+      </div>
+      <div class="progress" aria-hidden="true"></div>
+    </header>
+
+    <main id="main" class="wrap">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <span>&copy; {new Date().getFullYear()} Adelin Ghanayem &middot; Sofia, Bulgaria &middot; built with Astro</span>
+        <ul class="footer-links">
+          <li><a href="/case-studies">cases</a></li>
+          <li><a href="/contact">contact</a></li>
+          <li><a href="https://www.linkedin.com/in/adelinghanayem/" rel="me noopener" target="_blank">linkedin</a></li>
+          <li><a href="https://stackoverflow.com/users/1170677/adelin" rel="me noopener" target="_blank">stackoverflow</a></li>
+          <li><a href="https://x.com/Adelin_Ghanayem" rel="me noopener" target="_blank">x</a></li>
+        </ul>
+      </div>
+    </footer>
+
+    <script>
+      // Live clocks for Sofia and New York.
+      const fmt = (tz: string) =>
+        new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false });
+      const sof = fmt('Europe/Sofia');
+      const nyc = fmt('America/New_York');
+
+      const elS = document.getElementById('t-sof');
+      const elN = document.getElementById('t-nyc');
+
+      function tick() {
+        const now = new Date();
+        if (elS) elS.textContent = sof.format(now);
+        if (elN) elN.textContent = nyc.format(now);
+      }
+      tick();
+      setInterval(tick, 15000);
+
+      // Theme toggle: system preference by default, explicit choice saved in localStorage.
+      const root = document.documentElement;
+      const dark = matchMedia('(prefers-color-scheme: dark)');
+      const btn = document.getElementById('theme-toggle');
+      const label = document.getElementById('theme-name');
+      const current = () => root.dataset.theme ?? (dark.matches ? 'dark' : 'light');
+      function paintToggle() {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        if (label) label.textContent = next;
+        btn?.setAttribute('aria-label', `Switch to ${next} theme`);
+      }
+      btn?.addEventListener('click', () => {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch {}
+        paintToggle();
+      });
+      dark.addEventListener('change', paintToggle);
+      paintToggle();
+
+      // Scroll-reveal fallback for browsers without scroll-driven animations.
+      const nativeReveal = CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!nativeReveal && !calm && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+        }, { rootMargin: '0px 0px -8% 0px' });
+        document.querySelectorAll<HTMLElement>('.reveal').forEach((el, i) => { el.style.setProperty('--i', String(i % 6)); io.observe(el); });
+      }
+    </script>
+  </body>
+</html>

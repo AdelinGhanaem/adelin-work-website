@@ -1,0 +1,133 @@
+---
+// Small flow diagram drawn as inline SVG on a column/row grid.
+// Colours come from the site tokens, so it follows light and dark themes.
+export interface DNode {
+  id: string;
+  label: string;
+  /** up to two lines, separated by | */
+  sub?: string;
+  col: number;
+  row: number;
+  tone?: 'accent' | 'muted';
+}
+export interface DEdge {
+  from: string;
+  to: string;
+  label?: string;
+  dashed?: boolean;
+  plain?: boolean;
+}
+interface Props {
+  nodes: DNode[];
+  edges: DEdge[];
+  caption: string;
+  id: string;
+}
+const { nodes, edges, caption, id } = Astro.props;
+
+const W = 176, H = 72, GX = 84, GY = 40, PAD = 14;
+const cols = Math.max(...nodes.map((n) => n.col)) + 1;
+const rows = Math.max(...nodes.map((n) => n.row)) + 1;
+const width = PAD * 2 + cols * W + (cols - 1) * GX;
+const height = PAD * 2 + rows * H + (rows - 1) * GY;
+
+const byId = new Map(nodes.map((n) => [n.id, n]));
+const x0 = (n: DNode) => PAD + n.col * (W + GX);
+const y0 = (n: DNode) => PAD + n.row * (H + GY);
+const cx = (n: DNode) => x0(n) + W / 2;
+const cy = (n: DNode) => y0(n) + H / 2;
+
+const paths = edges.map((e) => {
+  const a = byId.get(e.from)!;
+  const b = byId.get(e.to)!;
+  let d = '';
+  let lx = 0, ly = 0;
+  let anchor = 'start';
+  if (a.row === b.row) {
+    const right = b.col > a.col;
+    const sx = right ? x0(a) + W : x0(a);
+    const ex = right ? x0(b) : x0(b) + W;
+    d = `M${sx} ${cy(a)} H${ex}`;
+    lx = (sx + ex) / 2; ly = cy(a) - 8; anchor = 'middle';
+  } else if (a.col === b.col) {
+    const down = b.row > a.row;
+    const sy = down ? y0(a) + H : y0(a);
+    const ey = down ? y0(b) : y0(b) + H;
+    d = `M${cx(a)} ${sy} V${ey}`;
+    lx = cx(a) + 6; ly = (sy + ey) / 2;
+  } else {
+    const right = b.col > a.col;
+    const sx = right ? x0(a) + W : x0(a);
+    const down = b.row > a.row;
+    const ey = down ? y0(b) : y0(b) + H;
+    d = `M${sx} ${cy(a)} H${cx(b)} V${ey}`;
+    lx = cx(b) + 6; ly = (cy(a) + ey) / 2;
+  }
+  return { d, lx, ly, anchor, e };
+});
+
+const lines = (n: DNode) => (n.sub ? n.sub.split('|') : []);
+---
+<figure class="diagram">
+  <div class="diagram-scroll">
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      width={width}
+      height={height}
+      role="img"
+      aria-labelledby={`${id}-t`}
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <title id={`${id}-t`}>{caption}</title>
+      <defs>
+        <marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+          <path d="M0 0 L10 5 L0 10 z" class="d-arrow" />
+        </marker>
+      </defs>
+
+      {paths.map((p) => (
+        <path
+          d={p.d}
+          class:list={['d-edge', { dashed: p.e.dashed }]}
+          marker-end={p.e.plain ? undefined : `url(#${id}-arrow)`}
+        />
+      ))}
+      {paths.map((p) => p.e.label && (
+        <text x={p.lx} y={p.ly} class="d-elabel" text-anchor={p.anchor}>{p.e.label}</text>
+      ))}
+
+      {nodes.map((n) => {
+        const ls = lines(n);
+        const block = 15 + ls.length * 13;
+        const top = y0(n) + (H - block) / 2 + 12;
+        return (
+          <g class:list={['d-node', n.tone]}>
+            <rect x={x0(n)} y={y0(n)} width={W} height={H} />
+            <text x={cx(n)} y={top} class="d-label" text-anchor="middle">{n.label}</text>
+            {ls.map((l, i) => (
+              <text x={cx(n)} y={top + 15 + i * 13} class="d-sub" text-anchor="middle">{l}</text>
+            ))}
+          </g>
+        );
+      })}
+    </svg>
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .diagram { margin: 0; }
+  .diagram-scroll { overflow-x: auto; padding-block: 0.25rem; }
+  svg { display: block; inline-size: 100%; min-inline-size: min(100%, 44rem); block-size: auto; max-inline-size: none; font-family: var(--mono); }
+  figcaption { margin-block-start: 0.75rem; font-size: 0.8rem; color: var(--ink-2); }
+
+  .d-node rect { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+  .d-node.accent rect { fill: var(--paper-2); stroke: var(--accent); stroke-width: 3; }
+  .d-node.muted rect { stroke-dasharray: 6 4; stroke: var(--ink-2); }
+  .d-label { font-size: 12.5px; font-weight: 700; fill: var(--ink); }
+  .d-sub { font-size: 10.5px; fill: var(--ink-2); }
+  .d-edge { fill: none; stroke: var(--ink); stroke-width: 2; }
+  .d-edge.dashed { stroke-dasharray: 5 4; }
+  .d-arrow { fill: var(--ink); }
+  .d-elabel { font-size: 10.5px; font-weight: 700; fill: var(--accent); paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round; }
+</style>

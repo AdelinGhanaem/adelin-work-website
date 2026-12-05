@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { getCollection } from 'astro:content';
+import { findTech } from '../../data/tech';
+
+const studies = (await getCollection('case-studies', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+<Base title="Projects & Case Studies | Adelin Ghanayem" description="Architecture case studies: database migrations, microservices, streaming and cloud data platforms.">
+  <header>
+    <p class="crumb">~/cases</p>
+    <h1 style="margin-block: 1rem;">Projects &amp; Case Studies</h1>
+    <p class="lead">
+      Engineering problems I have solved, and the decisions behind them.
+      Professional work is anonymized: client and employer details are left out on purpose.
+    </p>
+  </header>
+
+  <ul class="log" style="margin-block-start: 2.5rem;">
+    {studies.map((c, i) => (
+      <li class="reveal">
+        <a class="entry" href={`/case-studies/${c.id}`}>
+          <span class="id">#{String(i + 1).padStart(2, '0')}</span>
+          <span>
+            <span class:list={['tag', { personal: c.data.kind === 'personal' }]}>{c.data.kind === 'personal' ? 'personal project' : 'professional, anonymized'}</span>
+            <h3>{c.data.title}</h3>
+            <p class="sum">{c.data.summary}</p>
+            <ul class="chips">
+              {c.data.stack.map((s) => {
+                const t = findTech(s);
+                return <li class="chip sm">{t && <Icon tech={t} size={14} />}{s}</li>;
+              })}
+            </ul>
+          </span>
+          <span class="go">read -&gt;</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Base>

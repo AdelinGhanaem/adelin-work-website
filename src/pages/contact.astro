@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+
+// Set PUBLIC_TURNSTILE_SITE_KEY in Cloudflare Pages (and a .env file locally).
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+---
+<Base title="Contact | Adelin Ghanayem" description="Get in touch about contract software architecture work.">
+  <header>
+    <p class="crumb">~/contact</p>
+    <h1 style="margin-block: 1rem;">Say hello</h1>
+    <p class="lead">Tell me what you are building and where it hurts. A few lines is enough to start.</p>
+  </header>
+
+  <div class="contact-layout" style="margin-block-start: 2.5rem;">
+    <div class="panel">
+      <span class="panel-label">mail --to adelin</span>
+      <form id="contact-form" class="panel-body" method="post" action="/api/contact">
+        <label><span><span class="flag">--</span>name</span>
+          <input name="name" autocomplete="name" required maxlength="120" />
+        </label>
+        <label><span><span class="flag">--</span>email</span>
+          <input name="email" type="email" autocomplete="email" required maxlength="200" />
+        </label>
+        <label><span><span class="flag">--</span>message</span>
+          <textarea name="message" required minlength="20" maxlength="4000" placeholder="The system, the problem, the timeline..."></textarea>
+        </label>
+        <label class="hp" aria-hidden="true">Leave this empty
+          <input name="website" tabindex="-1" autocomplete="off" />
+        </label>
+
+        {siteKey && <div class="cf-turnstile" data-sitekey={siteKey}></div>}
+
+        <div><button class="btn" type="submit">./send</button></div>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+
+    <aside class="panel">
+      <span class="panel-label">readme</span>
+      <ul class="panel-body info">
+        <li><strong>hours</strong><span>08:00-17:00 US Eastern, which is 15:00-24:00 in Bulgaria.</span></li>
+        <li><strong>engagement</strong><span>Contractor (B2B), part-time or full-time.</span></li>
+        <li><strong>phone</strong><span><a href="tel:+359895884541">+359 895 884 541</a></span></li>
+        <li><strong>response</strong><span>Usually within two working days.</span></li>
+        <li><strong>elsewhere</strong><span><a href="https://www.linkedin.com/in/adelinghanayem/" rel="me noopener" target="_blank">LinkedIn</a> &middot; <a href="https://stackoverflow.com/users/1170677/adelin" rel="me noopener" target="_blank">StackOverflow</a> &middot; <a href="https://x.com/Adelin_Ghanayem" rel="me noopener" target="_blank">X</a></span></li>
+      </ul>
+    </aside>
+  </div>
+
+  {siteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+
+  <script>
+    const form = document.querySelector<HTMLFormElement>('#contact-form')!;
+    const status = form.querySelector<HTMLElement>('.form-status')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      status.dataset.state = '';
+      status.textContent = '> sending...';
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error ?? 'Something went wrong.');
+        form.reset();
+        status.textContent = '> sent. Thanks, I will reply soon.';
+      } catch (err) {
+        status.dataset.state = 'error';
+        status.textContent = '> error: ' + (err instanceof Error ? err.message : 'Something went wrong.');
+      } finally {
+        button.disabled = false;
+        (window as any).turnstile?.reset();
+      }
+    });
+  </script>
+</Base>
