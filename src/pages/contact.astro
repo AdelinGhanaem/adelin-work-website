@@ -28,6 +28,8 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
           <input name="website" tabindex="-1" autocomplete="off" />
         </label>
 
+        <input type="hidden" name="ts" value="" />
+
         {siteKey && <div class="cf-turnstile" data-sitekey={siteKey}></div>}
 
         <div><button class="btn" type="submit">./send</button></div>
@@ -54,6 +56,11 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
     const status = form.querySelector<HTMLElement>('.form-status')!;
     const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
 
+    // Bot time check: the Worker rejects submissions made within seconds of this stamp.
+    const tsField = form.elements.namedItem('ts') as HTMLInputElement;
+    const stamp = () => { tsField.value = String(Date.now()); };
+    stamp();
+
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       button.disabled = true;
@@ -64,6 +71,7 @@ const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error ?? 'Something went wrong.');
         form.reset();
+        stamp();
         status.textContent = '> sent. Thanks, I will reply soon.';
       } catch (err) {
         status.dataset.state = 'error';

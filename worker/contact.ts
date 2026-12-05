@@ -12,6 +12,8 @@ export interface Env {
   CONTACT_FROM: string;
 }
 
+const MIN_FILL_MS = 3000;
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
@@ -27,6 +29,11 @@ export async function handleContact(request: Request, env: Env): Promise<Respons
 
   // Honeypot: pretend success so bots learn nothing.
   if (field('website')) return json({ ok: true });
+
+  // Time check: humans need a few seconds to fill the form. The page stamps `ts` on load.
+  // Missing, invalid, future or too-fresh stamps get the same silent fake success.
+  const age = Date.now() - Number(field('ts'));
+  if (!Number.isFinite(age) || age < MIN_FILL_MS) return json({ ok: true });
 
   const name = field('name');
   const email = field('email');
