@@ -62,7 +62,7 @@ export async function handleContact(request: Request, env: Env): Promise<Respons
       from: env.CONTACT_FROM,
       to: [env.CONTACT_TO],
       reply_to: email,
-      subject: `Website enquiry from ${name}`,
+      subject: `Adelin Work enquiry from ${name}`,
       html: `<p><strong>${escapeHtml(name)}</strong> (${escapeHtml(email)})</p><p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>`,
     }),
   });

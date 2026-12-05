@@ -5,7 +5,7 @@
   "compatibility_date": "2026-12-01",
   "vars": {
     "CONTACT_TO": "adelin.ghanayem@gmail.com",
-    "CONTACT_FROM": "Website <no-reply@adelin.work>"
+    "CONTACT_FROM": "Adelin Work <no-reply@adelin.work>"
   },
   "assets": {
     "directory": "./dist",

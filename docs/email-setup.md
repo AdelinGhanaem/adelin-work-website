@@ -107,7 +107,7 @@ Why the root SPF has no Resend entry: Resend sends with return-path `send.adelin
 | Where | Name | Kind | Value |
 |---|---|---|---|
 | `wrangler.jsonc` `vars` | `CONTACT_TO` | variable | `adelin.ghanayem@gmail.com` |
-| `wrangler.jsonc` `vars` | `CONTACT_FROM` | variable | `Website <no-reply@adelin.work>` |
+| `wrangler.jsonc` `vars` | `CONTACT_FROM` | variable | `Adelin Work <no-reply@adelin.work>` |
 | Cloudflare dashboard | `RESEND_API_KEY` | **secret** | sending-only Resend key `website-contact-form` |
 | Cloudflare dashboard | `TURNSTILE_SECRET` | secret | (bot protection, not set yet) |
 | Cloudflare build var | `PUBLIC_TURNSTILE_SITE_KEY` | variable | (bot protection, not set yet) |
