@@ -1,11 +1,11 @@
-// Cloudflare Pages Function: POST /api/contact
-// Secrets (set in Pages > Settings > Variables and Secrets):
+// POST /api/contact, routed by worker/index.ts.
+// Secrets (Workers > Settings > Variables and Secrets):
 //   TURNSTILE_SECRET  - Turnstile secret key (optional until you enable Turnstile)
 //   RESEND_API_KEY    - Resend API key
 //   CONTACT_TO        - address that receives messages
 //   CONTACT_FROM      - verified sender, e.g. "Website <no-reply@yourdomain.com>"
 
-interface Env {
+export interface Env {
   TURNSTILE_SECRET?: string;
   RESEND_API_KEY: string;
   CONTACT_TO: string;
@@ -21,7 +21,7 @@ const json = (body: unknown, status = 200) =>
 const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+export async function handleContact(request: Request, env: Env): Promise<Response> {
   const form = await request.formData();
   const field = (k: string) => String(form.get(k) ?? '').trim();
 
@@ -69,4 +69,4 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   if (!res.ok) return json({ error: 'Could not send the message. Please email me instead.' }, 502);
   return json({ ok: true });
-};
+}

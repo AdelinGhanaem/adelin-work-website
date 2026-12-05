@@ -10,12 +10,12 @@ npm run dev      # http://localhost:4321
 npm run build    # outputs dist/
 ```
 
-## Deploy on Cloudflare Pages
+## Deploy on Cloudflare (Workers with static assets)
 
-1. Workers & Pages > Create > Pages > Connect to Git, pick this repo (branch `main`).
-2. Build command `npm run build`, output directory `dist`, environment variable `NODE_VERSION` = `22`.
+1. Workers & Pages > Create > Import a repository, pick this repo (branch `main`).
+2. Build command `npm run build`, deploy command `npx wrangler deploy` (config is in `wrangler.jsonc`). Build variable `NODE_VERSION` = `22`.
 3. Custom domains: add `adelin.work` (and `www`, redirected to the apex).
-4. Contact form (`functions/api/contact.ts` runs as a Pages Function). Set in Pages > Settings:
+4. Contact form (`worker/contact.ts`, served at `/api/contact`). Set in Settings > Variables and Secrets:
    - Variables: `PUBLIC_TURNSTILE_SITE_KEY` (build-time), `CONTACT_TO`, `CONTACT_FROM`
    - Secrets: `TURNSTILE_SECRET`, `RESEND_API_KEY`
 5. CMS login at `/admin`: deploy the `sveltia-cms-auth` Cloudflare Worker with a GitHub OAuth app,
